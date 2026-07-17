@@ -1,0 +1,16 @@
+[
+  {
+    "slug": "hello-world",
+    "file": "hello-world.md",
+    "title": "Hello World",
+    "date": "2026-07-12",
+    "description": "이 블로그의 첫 번째 글이자, 지원하는 마크다운 문법을 확인하는 테스트 포스트입니다."
+  },
+  {
+    "slug": "today-i-learned",
+    "file": "today-i-learned.md",
+    "title": "오늘 배운 것",
+    "date": "2026-07-13",
+    "description": "클로드 코드로 블로그를 만들면서 배운 HTML, CSS, JavaScript의 역할을 정리한 글."
+  }
+]
