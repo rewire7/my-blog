@@ -5,6 +5,31 @@
     return d.toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" });
   }
 
+  function buildCard(post) {
+    var card = document.createElement("article");
+    card.className = "post-card";
+
+    var heading = document.createElement("h2");
+    var link = document.createElement("a");
+    link.href = "post.html?slug=" + encodeURIComponent(post.slug);
+    link.textContent = post.title || post.slug;
+    heading.appendChild(link);
+
+    var time = document.createElement("time");
+    time.textContent = formatDate(post.date);
+
+    card.appendChild(heading);
+    card.appendChild(time);
+
+    if (post.description) {
+      var desc = document.createElement("p");
+      desc.textContent = post.description;
+      card.appendChild(desc);
+    }
+
+    return card;
+  }
+
   function renderPosts(posts) {
     var list = document.getElementById("post-list");
     list.innerHTML = "";
@@ -20,30 +45,7 @@
     posts
       .slice()
       .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; })
-      .forEach(function (post) {
-        var card = document.createElement("article");
-        card.className = "post-card";
-
-        var heading = document.createElement("h2");
-        var link = document.createElement("a");
-        link.href = "post.html?slug=" + encodeURIComponent(post.slug);
-        link.textContent = post.title || post.slug;
-        heading.appendChild(link);
-
-        var time = document.createElement("time");
-        time.textContent = formatDate(post.date);
-
-        card.appendChild(heading);
-        card.appendChild(time);
-
-        if (post.description) {
-          var desc = document.createElement("p");
-          desc.textContent = post.description;
-          card.appendChild(desc);
-        }
-
-        list.appendChild(card);
-      });
+      .forEach(function (post) { list.appendChild(buildCard(post)); });
   }
 
   function showError() {
@@ -52,7 +54,7 @@
     var msg = document.createElement("div");
     msg.className = "error-state";
     msg.textContent =
-      "글 목록을 불러올 수 없습니다. 브라우저에서 파일을 직접 열었다면(file://), 로컬 서버로 실행해보세요. 예: VS Code Live Server 또는 `python -m http.server`.";
+      "글 목록을 불러올 수 없습니다. 브라우저에서 파일을 직접 열었다면(file://), 로컬 서버로 실행해보세요. 예: `python -m http.server`.";
     list.appendChild(msg);
   }
 

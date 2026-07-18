@@ -17,8 +17,7 @@
     document.documentElement.setAttribute("data-theme", theme);
   }
 
-  var initialTheme = getStoredTheme() || preferredTheme();
-  applyTheme(initialTheme);
+  applyTheme(getStoredTheme() || preferredTheme());
 
   document.addEventListener("DOMContentLoaded", function () {
     var toggle = document.getElementById("theme-toggle");
@@ -41,9 +40,7 @@
       applyTheme(next);
       try {
         localStorage.setItem("theme", next);
-      } catch (e) {
-        /* localStorage unavailable (e.g. private mode) - theme just won't persist */
-      }
+      } catch (e) {}
       updateLabel();
     });
   });

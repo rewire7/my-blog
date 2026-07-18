@@ -1,6 +1,3 @@
-/* Minimal markdown -> HTML parser. Supports headings, paragraphs, bold/italic,
-   links, images, flat lists, fenced/inline code, blockquotes, horizontal rules.
-   Unsupported syntax falls back to escaped plain text instead of throwing. */
 var parseMarkdown = (function () {
   var CB_OPEN = "@@CB";
   var CB_CLOSE = "@@";
@@ -26,28 +23,28 @@ var parseMarkdown = (function () {
     return { text: text, blocks: blocks };
   }
 
+  function isBlank(line) {
+    return line.trim() === "";
+  }
+
+  function startsNewBlock(line, codeLineRe) {
+    var trimmed = line.trim();
+    return (
+      codeLineRe.test(trimmed) ||
+      /^#{1,6}\s+/.test(line) ||
+      /^(-{3,}|\*{3,}|_{3,})\s*$/.test(trimmed) ||
+      /^>\s?/.test(line) ||
+      /^[-*+]\s+/.test(line) ||
+      /^\d+\.\s+/.test(line)
+    );
+  }
+
   function parseBlocks(text) {
     var codeLineRe = /^@@CB(\d+)@@$/;
     var lines = text.split(/\r?\n/);
     var blocks = [];
     var i = 0;
     var n = lines.length;
-
-    function isBlank(line) {
-      return line.trim() === "";
-    }
-
-    function startsNewBlock(line) {
-      var trimmed = line.trim();
-      return (
-        codeLineRe.test(trimmed) ||
-        /^#{1,6}\s+/.test(line) ||
-        /^(-{3,}|\*{3,}|_{3,})\s*$/.test(trimmed) ||
-        /^>\s?/.test(line) ||
-        /^[-*+]\s+/.test(line) ||
-        /^\d+\.\s+/.test(line)
-      );
-    }
 
     while (i < n) {
       var line = lines[i];
@@ -108,7 +105,7 @@ var parseMarkdown = (function () {
       }
 
       var paraLines = [];
-      while (i < n && !isBlank(lines[i]) && !startsNewBlock(lines[i])) {
+      while (i < n && !isBlank(lines[i]) && !startsNewBlock(lines[i], codeLineRe)) {
         paraLines.push(lines[i]);
         i++;
       }

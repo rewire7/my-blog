@@ -16,6 +16,27 @@
     content.appendChild(msg);
   }
 
+  function renderPost(post) {
+    document.title = post.title + " · my-blog";
+
+    var header = document.getElementById("post-header");
+    var h1 = document.createElement("h1");
+    h1.textContent = post.title;
+    var time = document.createElement("time");
+    time.textContent = formatDate(post.date);
+    header.appendChild(h1);
+    header.appendChild(time);
+
+    return fetch("posts/" + post.file, { cache: "no-cache" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("markdown fetch failed");
+        return res.text();
+      })
+      .then(function (markdown) {
+        document.getElementById("post-content").innerHTML = parseMarkdown(markdown);
+      });
+  }
+
   var slug = new URLSearchParams(location.search).get("slug");
 
   if (!slug) {
@@ -34,29 +55,9 @@
         showNotFound("포스트를 찾을 수 없습니다.");
         return;
       }
-
-      document.title = post.title + " · my-blog";
-
-      var header = document.getElementById("post-header");
-      var h1 = document.createElement("h1");
-      h1.textContent = post.title;
-      var time = document.createElement("time");
-      time.textContent = formatDate(post.date);
-      header.appendChild(h1);
-      header.appendChild(time);
-
-      return fetch("posts/" + post.file, { cache: "no-cache" })
-        .then(function (res) {
-          if (!res.ok) throw new Error("markdown fetch failed");
-          return res.text();
-        })
-        .then(function (markdown) {
-          document.getElementById("post-content").innerHTML = parseMarkdown(markdown);
-        });
+      return renderPost(post);
     })
     .catch(function () {
-      showNotFound(
-        "글을 불러올 수 없습니다. 브라우저에서 파일을 직접 열었다면(file://), 로컬 서버로 실행해보세요."
-      );
+      showNotFound("글을 불러올 수 없습니다. 브라우저에서 파일을 직접 열었다면(file://), 로컬 서버로 실행해보세요.");
     });
 })();
